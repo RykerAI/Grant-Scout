@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grant Scout</title>
+<meta name="claude:search" content="Grant Scout helps a small nonprofit find money that fits its mission. You type your mission and location, and it pulls live open grant opportunities from the Granted connector and matching local foundations from Kindora Funder Discovery, sorted by deadline, with past grants and a shortlist you can copy. It has a 3D look: tilted floating cards over an ultramarine header, results that lean toward the cursor, and a stacked shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f8,#0b0c16);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#555a68,#a3a6b5);--line:light-dark(#dfe2ec,#262838);--card:light-dark(#ffffff,#161829);--soft:light-dark(#eef0f8,#1c1e33);--blue:#1d2bd8;--deep:#111a9c;--blueink:light-dark(#1d2bd8,#9aa3ff);--amber:#ffb400;--red:#e6261f;--green:#00a05a;--sh:0 1px 0 rgba(255,255,255,.5) inset,0 2px 4px rgba(15,20,80,.08),0 12px 24px rgba(15,20,80,.12),0 30px 60px rgba(15,20,80,.14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:0;cursor:pointer;padding:0 18px;font-weight:600}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 80% 10%,#2f3cff 0,var(--blue) 45%,var(--deep) 100%);color:#fff;padding:44px 0 64px;overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% -10%;height:70%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 64px);transform:perspective(600px) rotateX(62deg);transform-origin:top;pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,5vw,52px);text-shadow:0 2px 0 var(--deep),0 4px 0 #0c1370,0 10px 24px rgba(0,0,0,.35)}
+.hero p{color:#dfe2ff;max-width:46ch;font-size:17px}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.src span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.stage{perspective:1300px;position:relative}
+.rig{position:relative;transform-style:preserve-3d;transform:rotateY(-14deg) rotateX(8deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stage:hover .rig,.stage:focus-within .rig{transform:rotateY(-4deg) rotateX(3deg)}
+.slab{position:absolute;inset:0;border-radius:18px;transform-style:preserve-3d;display:flex;align-items:flex-start;justify-content:flex-end;padding:14px 18px;font-size:13px;font-weight:700;color:rgba(255,255,255,.9)}
+.s1{background:#ffb400;transform:translate3d(34px,-30px,-120px);color:#14110f;animation:fl 6s ease-in-out infinite}
+.s2{background:#00a05a;transform:translate3d(64px,-58px,-240px);animation:fl 7s ease-in-out infinite reverse}
+@keyframes fl{50%{translate:0 -8px}}
+form{position:relative;background:var(--card);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 40px 80px rgba(0,0,20,.45),0 8px 20px rgba(0,0,20,.25);display:grid;gap:14px;transform:translateZ(0)}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{width:100%;border:1.5px solid var(--line);background:light-dark(#f7f8fc,#0f1120);color:var(--ink);border-radius:10px;padding:11px 12px;box-shadow:inset 0 2px 4px rgba(0,0,40,.08)}
+textarea{min-height:88px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.go{background:var(--amber);color:#14110f;font-size:17px;box-shadow:0 5px 0 #b37e00,0 12px 20px rgba(179,126,0,.35);transition:transform .12s,box-shadow .12s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b37e00,0 4px 8px rgba(179,126,0,.3)}
+.go:disabled{opacity:.7;cursor:wait}
+.presets{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);align-items:center}
+.presets button{min-height:34px;padding:0 10px;background:var(--soft);color:var(--ink);font-weight:500;font-size:13px;box-shadow:0 3px 0 var(--line)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}.rig{transform:rotateY(-6deg) rotateX(4deg)}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Find the money that fits your mission.</h1>
+      <p>Most small nonprofits never hear about the grants meant for them. Describe your work once. Grant Scout searches live grant listings and local foundations' giving records, then puts the deadlines in order.</p>
+      <div class="src"><span>Live: Granted</span><span>Live: Kindora Funder Discovery</span><span>IRS 990 grant records</span></div>
+    </div>
+    <div class="stage">
+      <div class="rig">
+        <div class="slab s2" aria-hidden="true">Foundations</div>
+        <div class="slab s1" aria-hidden="true">Open grants</div>
+        <form id="f">
+          <label>Your mission <small>One or two sentences, in plain words</small>
+            <textarea id="mission" required>We run a free after-school tutoring and meals program for low-income middle schoolers.</textarea></label>
+          <div class="row2">
+            <label>Where you work <small>City, ST</small><input id="loc" value="Cleveland, OH"></label>
+            <label>Focus keywords <small>Two to four words work best</small><input id="kw" value="after-school youth education"></label>
+          </div>
+          <div class="presets">Try:
+            <button type="button" data-p="0">Animal shelter</button>
+            <button type="button" data-p="1">Food pantry</button>
+            <button type="button" data-p="2">Arts for seniors</button>
+          </div>
+          <button class="go" id="go" type="submit">Scout grants and funders</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.status{position:sticky;top:0;z-index:5;background:light-dark(rgba(255,255,255,.85),rgba(11,12,22,.85));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.status .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:10px;padding-bottom:10px;font-size:14px;color:var(--mute)}
+.status b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9aa0ad;margin-right:6px;vertical-align:0;box-shadow:inset 0 -2px 2px rgba(0,0,0,.25)}
+.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}.dot.run{background:var(--amber);animation:pu 1s infinite}
+@keyframes pu{50%{opacity:.4}}
+</style>
+<div class="status"><div class="wrap"><span><i class="dot" id="d-g"></i>Granted: <b id="s-g">checking</b></span><span><i class="dot" id="d-k"></i>Kindora: <b id="s-k">checking</b></span><span id="s-cap"></span></div></div>
+
+<style>
+main{padding:36px 0 56px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px}
+.cols h2{font-size:30px;margin-bottom:4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.list{display:grid;gap:18px;perspective:1100px}
+.card{--rx:0deg;--ry:0deg;position:relative;border-radius:16px;padding:18px;background:var(--card);display:grid;gap:7px;box-shadow:var(--sh);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out,box-shadow .25s;animation:in .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.card:hover{box-shadow:var(--sh),0 40px 70px rgba(15,20,80,.2)}
+.card>*{transform:translateZ(18px)}
+.card h3{font-size:20px;transform:translateZ(36px);padding-right:58px}
+@keyframes in{from{opacity:0;transform:rotateX(-35deg) translateY(30px) translateZ(-120px)}}
+.fit{position:absolute;top:14px;right:14px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:conic-gradient(var(--blue) calc(var(--f)*1%),light-dark(#d9dcf0,#2a2d48) 0);transform:translateZ(50px)!important;box-shadow:0 8px 16px rgba(29,43,216,.35)}
+.fit::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+.fit span{position:relative;color:var(--blueink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+.due{font-weight:700;color:var(--blueink)}
+.due.soon{color:var(--red)}
+.tag{background:light-dark(#e6f6ee,#12301f);color:light-dark(#006b3c,#6fe0a6);border-radius:6px;padding:1px 8px;font-weight:600;font-size:13px}
+.desc{font-size:15px;color:var(--mute);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.why{font-size:13px;color:var(--mute);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;transform:translateZ(28px)!important}
+.acts button,.acts a{min-height:40px;font-size:14px;border-radius:9px;padding:0 12px;background:var(--soft);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;font-weight:600;box-shadow:0 3px 0 var(--line);transition:transform .1s}
+.acts button:active,.acts a:active{transform:translateY(2px)}
+.acts .on{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--deep)}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:22px;color:var(--mute)}
+.err{border-radius:12px;padding:14px;background:light-dark(#fff1f0,#2a1416);color:var(--ink);font-size:15px}
+.err button{margin-top:8px;background:var(--blue);color:#fff;min-height:38px}
+.extra{font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.extra ul{margin:6px 0 0;padding-left:18px}
+.extra li{margin:3px 0}
+pre.raw{white-space:pre-wrap;font-size:13px;background:var(--soft);padding:12px;border-radius:10px;max-height:340px;overflow:auto}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+  <div class="cols">
+    <section>
+      <h2>Open grants</h2>
+      <p class="sub">Live opportunities from Granted for nonprofits in your state. Soonest deadline first, with Granted's fit score.</p>
+      <p class="check" id="c-g"></p>
+      <div class="list" id="grants"><div class="empty">Describe your mission above and press Scout. Results come straight from the Granted connector.</div></div>
+    </section>
+    <section>
+      <h2>Local funders who give to work like yours</h2>
+      <p class="sub">Foundations from Kindora's IRS 990 records that give where you work. Open one to see who it funded.</p>
+      <p class="check" id="c-k"></p>
+      <div class="list" id="funders"><div class="empty">Matching foundations will appear here.</div></div>
+    </section>
+  </div>
+  <p class="note">Results are a starting list. Check each funder's own site for eligibility and deadlines before applying.</p>
+</main>
+
+<style>
+.short{background:linear-gradient(180deg,var(--blue),var(--deep));color:#fff;padding:40px 0 56px;overflow:hidden}
+.short h2{font-size:30px}
+.short>.wrap>p{color:#dfe2ff;margin:6px 0 22px}
+.deck{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;perspective:900px}
+.deck li{background:#fff;color:#14110f;border-radius:14px;padding:14px 16px;box-shadow:0 18px 30px rgba(0,0,30,.35);transform:rotateX(14deg) rotateZ(calc(var(--z,0)*1deg));transition:transform .3s;font-size:14px}
+.deck li:hover{transform:rotateX(0) translateZ(30px)}
+.deck li b{display:block;font-family:Spectral,Georgia,serif;font-size:17px;line-height:1.2;margin-bottom:4px}
+.deck li span{color:#555a68}
+.deck .none{background:rgba(255,255,255,.12);color:#dfe2ff;box-shadow:none;transform:none}
+.short .btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.short button{background:var(--amber);color:#14110f;box-shadow:0 5px 0 #b37e00}
+.short button.ghost{background:rgba(255,255,255,.15);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.short button:disabled{opacity:.6;cursor:wait}
+.xout{color:#fff;margin:16px 0 0;font-size:15px;min-height:1.5em}
+.xout a{color:var(--amber);font-weight:700}
+.check{font-size:13px;color:var(--mute);margin:-8px 0 12px}
+.check b{color:var(--green)}
+</style>
+<section class="short">
+  <div class="wrap">
+    <h2>Your application shortlist</h2>
+    <p>Star grants and funders to build this week's plan. It stays in this browser.</p>
+    <ol class="deck" id="slist"></ol>
+    <div class="btns"><button id="mkdoc" type="button">Create shared Doc</button><button id="dl" type="button">Download printable file</button><button id="copy" class="ghost" type="button">Copy as text</button><button id="clear" class="ghost" type="button">Clear</button></div>
+    <p id="copied" class="xout" aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const PRESETS=[
+ {m:'We rescue, vaccinate and rehome stray dogs and cats and run a low-cost spay and neuter clinic.',l:'Austin, TX',k:'animal welfare shelter'},
+ {m:'Our volunteer-run food pantry gives fresh groceries to 400 families a week.',l:'Detroit, MI',k:'food pantry hunger'},
+ {m:'We bring weekly painting and music classes into senior centers to fight isolation.',l:'Portland, OR',k:'arts older adults'}];
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.p];$('mission').value=p.m;$('loc').value=p.l;$('kw').value=p.k});
+
+/* 3D tilt toward the pointer */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('pointermove',e=>{if(still)return;const c=e.target.closest?.('.card');document.querySelectorAll('.card.t').forEach(x=>{if(x!==c){x.classList.remove('t');x.style.setProperty('--rx','0deg');x.style.setProperty('--ry','0deg')}});if(!c)return;const r=c.getBoundingClientRect();const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.classList.add('t');c.style.setProperty('--ry',(px*12).toFixed(2)+'deg');c.style.setProperty('--rx',(-py*10).toFixed(2)+'deg')});
+
+/* shortlist */
+let SL=[];try{SL=JSON.parse(localStorage.getItem('gs-short')||'[]')}catch(e){}
+const saveSL=()=>{try{localStorage.setItem('gs-short',JSON.stringify(SL))}catch(e){};drawSL()};
+function drawSL(){$('slist').innerHTML=SL.length?SL.map((s,i)=>`<li style="--z:${(i%3-1)*2}"><b>${esc(s.name)}</b><span>${esc([s.kind,s.amount,s.due].filter(Boolean).join(' · '))}</span></li>`).join(''):'<li class="none">Nothing starred yet.</li>';
+ document.querySelectorAll('[data-star]').forEach(b=>{const on=SL.some(s=>s.key===b.dataset.star);b.classList.toggle('on',on);b.textContent=on?'★ Shortlisted':'☆ Shortlist'})}
+$('copy').onclick=async()=>{const{gr,fu}=groups();const t=`Grant shortlist (${today()})\n\nOPEN GRANTS\n`+(gr.map((s,i)=>`${i+1}. ${s.name}${s.funder?' — '+s.funder:''} — ${s.due}${s.url?'\n   '+s.url:''}`).join('\n')||'none')+`\n\nFUNDERS\n`+(fu.map((s,i)=>`${i+1}. ${s.name}${s.place?' ('+s.place+')':''}${s.amount?' — '+s.amount:''}${s.url?'\n   '+s.url:''}`).join('\n')||'none');try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied as text.'}catch(e){$('copied').textContent='Copy was blocked here.'}};
+$('clear').onclick=()=>{SL=[];saveSL()};
+function toggle(s){const i=SL.findIndex(z=>z.key===s.key);i>=0?SL.splice(i,1):SL.push(s);saveSL()}
+drawSL();
+
+const money=v=>{const n=Number(v);return isFinite(n)&&n>0?'$'+(n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'K':n):''};
+const fmtD=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const textOf=res=>typeof res?.payload==='string'?res.payload:(res?.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+
+/* Granted returns formatted text: one block per grant between --- lines */
+function parseGranted(text){return String(text).split(/\n-{3,}\n/).map(b=>{const t=b.match(/^\s*\*\*(.+?)\*\*/);if(!t)return null;const g=k=>((b.match(new RegExp('^'+k+':[ \\t]*(.+)$','m'))||[])[1]||'').trim();const fit=(b.match(/Fit:\s*(\d+)/)||[])[1];
+ return{title:t[1],funder:g('Funder'),deadline:g('Deadline'),amount:g('Amount'),summary:g('Summary'),apply:g('Apply'),granted:(b.match(/on Granted:\s*(\S+)/)||[])[1]||'',fit:fit?+fit:null,why:g('Why')}}).filter(Boolean)}
+
+function errBox(e,server,retry){const c=e?.code;let msg;
+ if(c==='server_not_connected'||c==='selection_required')msg=`${server} isn't connected for you. Connect it in claude.ai Settings → Connectors (no sign-in needed), then press Scout again.`;
+ else if(c==='needs_reauth')msg=`${server} needs to be reconnected in claude.ai Settings → Connectors.`;
+ else if(c==='not_in_manifest'||c==='blocked_by_policy')msg=`${server} isn't available for this page in this view.`;
+ else if(c==='approval_required')msg=`${server} needs your approval to run here.`;
+ else if(c==='held_export'&&e.message)msg=e.message;
+ else msg=`${server} answered with an error: ${e?.message||c||'unknown'}`;
+ const d=document.createElement('div');d.className='err';d.textContent=msg;if(retry&&c!=='server_not_connected'&&c!=='needs_reauth'){const b=document.createElement('button');b.textContent='Try again';b.onclick=retry;d.append(document.createElement('br'),b)}return d}
+
+/* ---------- data cleaning ---------- */
+const SMALL=/^(a|an|and|at|by|for|in|of|on|or|the|to|with)$/i;
+function tidy(s){s=String(s??'').replace(/\*\*|__|`/g,'').replace(/\s+/g,' ').trim();
+ const letters=s.replace(/[^A-Za-z]/g,'');if(letters.length>3&&letters===letters.toUpperCase())s=s.toLowerCase().replace(/[a-z][a-z'’]*/g,(w,i)=>i>0&&SMALL.test(w)?w:w[0].toUpperCase()+w.slice(1)).replace(/\b(Ymca|Ywca|Llc|Inc|Usa|Us|Ohio|Ntee|Ii|Iii)\b/g,w=>/Ymca|Ywca|Llc|Usa|Us|Ntee|Ii|Iii/.test(w)?w.toUpperCase():w);
+ return s}
+function cleanUrl(u){u=safeUrl(String(u||'').trim().replace(/[)\].,]+$/,''));if(!u)return'';try{const x=new URL(u);[...x.searchParams.keys()].filter(k=>/^utm_/.test(k)).forEach(k=>x.searchParams.delete(k));return x.toString()}catch(e){return''}}
+const BOILER=[/^.{0,200}? is sponsored by [^.]+\.\s*/i,/This opportunity supports mission-aligned projects and measurable outcomes\.?/i];
+function cleanSummary(s){s=tidy(s);for(const r of BOILER)s=s.replace(r,'');return s.trim()}
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function checkLine(id,c){const parts=[`<b>✓ ${c.kept} clean</b> of ${c.got} received`];if(c.dup)parts.push(`${c.dup} duplicate${c.dup>1?'s':''} removed`);if(c.closed)parts.push(`${c.closed} closed hidden`);if(c.bad)parts.push(`${c.bad} unusable dropped`);if(c.nolink)parts.push(`${c.nolink} without a link`);$(id).innerHTML=parts.join(' · ')}
+
+function drawGrants(res){const box=$('grants');const text=textOf(res);const raw=parseGranted(text);
+ const now=new Date();now.setHours(0,0,0,0);const c={got:raw.length,dup:0,closed:0,bad:0,nolink:0,kept:0};const seen=new Set();const g=[];
+ for(const r of raw){const x={title:tidy(r.title),funder:tidy(r.funder),amount:tidy(r.amount),summary:cleanSummary(r.summary),why:tidy(r.why).replace(/Matches your focus:\s*/gi,'').replace(/;\s*/g,' · '),apply:cleanUrl(r.apply),granted:cleanUrl(r.granted),fit:Number.isFinite(r.fit)&&r.fit>=0&&r.fit<=99?r.fit:null};
+  if(!x.title){c.bad++;continue}
+  const k=norm(x.title)+'|'+norm(x.funder);if(seen.has(k)){c.dup++;continue}seen.add(k);
+  const dl=tidy(r.deadline);const d=new Date(dl);x.due=/\d{4}/.test(dl)&&!isNaN(d)?d:null;x.deadlineTxt=x.due?'':(/no deadline|rolling|ongoing|continuous/i.test(dl)||!dl?'Rolling':dl);
+  if(x.due&&x.due<now){c.closed++;continue}
+  if(/^(varies|n\/?a|unknown|tbd)?$/i.test(x.amount))x.amount=x.amount?'Varies':'';
+  if(!x.apply&&!x.granted)c.nolink++;
+  g.push(x)}
+ c.kept=g.length;checkLine('c-g',c);
+ if(!g.length){box.innerHTML=/found 0|no .*grants/i.test(text)||!text?'<div class="empty">Granted found no open grants for that. Try broader keywords.</div>':`<pre class="raw">${esc(text)}</pre>`;return 0}
+ g.sort((a,b)=>(a.due?+a.due:9e15)-(b.due?+b.due:9e15)||(b.fit||0)-(a.fit||0));
+ box.innerHTML=g.map((x,i)=>{const days=x.due?Math.round((x.due-now)/864e5):null;const dueTxt=x.due?`Due ${fmtD(x.due)} · ${days} day${days===1?'':'s'}`:x.deadlineTxt==='Rolling'?'Rolling, no deadline':'Deadline: '+x.deadlineTxt;const url=x.apply||x.granted;
+  return `<article class="card" style="--i:${i}">${x.fit!=null?`<div class="fit" style="--f:${x.fit}" title="Granted fit score out of 99"><span>${x.fit}</span></div>`:''}<h3>${esc(x.title)}</h3><div class="meta">${x.funder?`<span>${esc(x.funder)}</span>`:''}${x.amount?`<span>Amount <b>${esc(x.amount)}</b></span>`:''}<span class="due ${days!=null&&days<=21?'soon':''}">${esc(dueTxt)}</span></div>${x.summary?`<p class="desc">${esc(x.summary)}</p>`:''}${x.why?`<p class="why">${esc(x.why)}</p>`:''}<div class="acts"><button type="button" data-star="g:${esc(norm(x.title)+'|'+norm(x.funder))}" data-gi="${i}">☆ Shortlist</button>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Apply ↗</a>`:''}${x.granted&&x.granted!==url?`<a href="${esc(x.granted)}" target="_blank" rel="noopener">On Granted ↗</a>`:''}</div></article>`}).join('');
+ box.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.gi];toggle({key:'g:'+norm(x.title)+'|'+norm(x.funder),name:x.title,kind:'grant',funder:x.funder,amount:x.amount,dueISO:x.due?x.due.toISOString():'',due:x.due?'due '+fmtD(x.due):'rolling',fit:x.fit,url:x.apply||x.granted,granted:x.granted})});
+ drawSL();return g.length}
+
+function drawFunders(res){const box=$('funders');const p=res?.payload;const rows=Array.isArray(p?.results)?p.results:Array.isArray(p)?p:null;
+ if(!rows){box.innerHTML=`<pre class="raw">${esc(textOf(res)||'No results.')}</pre>`;return 0}
+ const c={got:rows.length,dup:0,closed:0,bad:0,nolink:0,kept:0};const seen=new Set();const g=[];
+ for(const r of rows){const name=tidy(r.name);const id=String(r.ein||r.funder_id||'').trim();
+  if(!name||r.approachable===false||r.giving_status&&r.giving_status!=='active'){c.bad++;continue}
+  const k=id||norm(name);if(seen.has(k)){c.dup++;continue}seen.add(k);
+  const site=cleanUrl(r.website_url),kin=cleanUrl(r.kindora_url);if(!site)c.nolink++;
+  const giving=Number(r.annual_grants);
+  g.push({name,id,ein:/^\d{2}-?\d{7}$/.test(String(r.ein||''))?String(r.ein).replace('-',''):'',funder_id:r.funder_id||'',place:[tidy(r.city),String(r.state||'').toUpperCase()].filter(Boolean).join(', '),giving:Number.isFinite(giving)&&giving>0?giving:0,year:Number(r.latest_year)||'',open:r.accepts_unsolicited===true,why:tidy(r.why_matched).replace(/^./,ch=>ch.toUpperCase()),site,kin})}
+ c.kept=g.length;checkLine('c-k',c);
+ if(!g.length){box.innerHTML='<div class="empty">Kindora found no matching local funders. Try different keywords.</div>';return 0}
+ box.innerHTML=g.map((x,i)=>`<article class="card" style="--i:${i}"><h3>${esc(x.name)}</h3><div class="meta">${x.place?`<span>${esc(x.place)}</span>`:''}${x.giving?`<span>Gives <b>${esc(money(x.giving))}/yr</b></span>`:''}${x.year?`<span>Filed ${esc(x.year)}</span>`:''}${x.open?'<span class="tag">Takes new applicants</span>':''}</div>${x.why?`<p class="desc">${esc(x.why)}</p>`:''}<div class="acts"><button type="button" data-star="f:${esc(x.id||norm(x.name))}" data-fi="${i}">☆ Shortlist</button>${x.ein||x.funder_id?`<button type="button" data-past="${i}">Past grants</button>`:''}${x.site||x.kin?`<a href="${esc(x.site||x.kin)}" target="_blank" rel="noopener">${x.site?'Website':'Profile'} ↗</a>`:''}</div><div data-x="${i}"></div></article>`).join('');
+ box.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.fi];toggle({key:'f:'+(x.id||norm(x.name)),name:x.name,kind:'funder',place:x.place,amount:x.giving?'gives '+money(x.giving)+'/yr':'',giving:x.giving,open:x.open,url:x.site||x.kin,ein:x.ein})});
+ box.querySelectorAll('[data-past]').forEach(b=>b.onclick=()=>past(g[b.dataset.past],box.querySelector(`[data-x="${b.dataset.past}"]`),b));
+ drawSL();return g.length}
+
+/* ---------- export ---------- */
+const today=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
+const fileDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function groups(){const gr=SL.filter(s=>s.kind==='grant').sort((a,b)=>(a.dueISO?Date.parse(a.dueISO):9e15)-(b.dueISO?Date.parse(b.dueISO):9e15));const fu=SL.filter(s=>s.kind==='funder').sort((a,b)=>(b.giving||0)-(a.giving||0));return{gr,fu}}
+const cell=s=>String(s??'').replace(/\|/g,'/').replace(/[\r\n]+/g,' ').trim()||'—';
+const ctx=()=>({mission:$('mission').value.trim(),loc:$('loc').value.trim()});
+function asMarkdown(){const{gr,fu}=groups();const{mission,loc}=ctx();const next=gr.find(s=>s.dueISO);
+ const L=[`Prepared ${today()} with Grant Scout${loc?' for work in '+loc:''}. Data: Granted (open grants) and Kindora Funder Discovery (IRS 990 giving records).`,'',`**Our mission:** ${cell(mission)}`,'','## At a glance','',`- ${gr.length} open grant${gr.length===1?'':'s'} and ${fu.length} funder${fu.length===1?'':'s'} shortlisted`,`- Next deadline: ${next?next.name+' — '+next.due.replace('due ',''):'none dated; all rolling'}`,`- Funders taking new applicants: ${fu.filter(f=>f.open).length} of ${fu.length}`,''];
+ if(gr.length){L.push('## Open grants (soonest deadline first)','','| Grant | Funder | Amount | Deadline | Fit | Link |','|---|---|---|---|---|---|');gr.forEach(s=>L.push(`| ${cell(s.name)} | ${cell(s.funder)} | ${cell(s.amount)} | ${cell(s.due==='rolling'?'Rolling':s.due.replace('due ',''))} | ${s.fit!=null&&s.fit!==''?s.fit+'/99':'—'} | ${s.url?`[Apply](${s.url})`:'—'} |`));L.push('')}
+ if(fu.length){L.push('## Funders to approach (largest giving first)','','| Funder | Based in | Gives per year | Takes new applicants | Website |','|---|---|---|---|---|');fu.forEach(s=>L.push(`| ${cell(s.name)} | ${cell(s.place)} | ${cell(s.giving?money(s.giving):'')} | ${s.open?'Yes':'Not stated'} | ${s.url?`[Link](${s.url})`:'—'} |`));L.push('')}
+ L.push('## Decisions','','Fill in at the team meeting.','','| Item | Go / no go | Owner | Next step | Due |','|---|---|---|---|---|');[...gr,...fu].forEach(s=>L.push(`| ${cell(s.name)} |  |  |  |  |`));
+ L.push('','*Check each funder\'s own website for eligibility and deadlines before applying.*');return L.join('\n')}
+function asHtml(){const{gr,fu}=groups();const{mission,loc}=ctx();const e=esc;const next=gr.find(s=>s.dueISO);
+ const tr=(cells)=>'<tr>'+cells.map(x=>`<td>${x}</td>`).join('')+'</tr>';const link=(u,t)=>u?`<a href="${e(u)}">${t}</a>`:'—';
+ return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Grant shortlist ${e(fileDate())}</title><style>body{font:11pt/1.45 Georgia,serif;color:#14110f;max-width:7.5in;margin:.6in auto;padding:0 .3in}h1{font-size:22pt;margin:0 0 4pt;color:#1d2bd8}h2{font-size:14pt;margin:20pt 0 6pt;border-bottom:2px solid #1d2bd8;padding-bottom:3pt}p.m{color:#555;margin:0 0 10pt}table{width:100%;border-collapse:collapse;font:9.5pt/1.35 Arial,sans-serif;page-break-inside:auto}th{background:#eef0f8;text-align:left}th,td{border:1px solid #c9ccd8;padding:5pt 6pt;vertical-align:top}tr{page-break-inside:avoid}ul{margin:4pt 0}td.w{height:22pt}a{color:#1d2bd8}footer{margin-top:18pt;font-size:9pt;color:#555}@media print{body{margin:0 auto}a{color:#14110f}}</style></head><body>
+<h1>Grant shortlist</h1><p class="m">Prepared ${e(today())} with Grant Scout${loc?' for work in '+e(loc):''}. Sources: Granted (open grants) and Kindora Funder Discovery (IRS 990 giving records).</p>
+<p><b>Our mission:</b> ${e(mission)}</p>
+<h2>At a glance</h2><ul><li>${gr.length} open grant${gr.length===1?'':'s'} and ${fu.length} funder${fu.length===1?'':'s'} shortlisted</li><li>Next deadline: ${next?e(next.name)+' — '+e(next.due.replace('due ','')):'none dated; all rolling'}</li><li>Funders taking new applicants: ${fu.filter(f=>f.open).length} of ${fu.length}</li></ul>
+${gr.length?`<h2>Open grants (soonest deadline first)</h2><table><thead><tr><th>Grant</th><th>Funder</th><th>Amount</th><th>Deadline</th><th>Fit</th><th>Link</th></tr></thead><tbody>${gr.map(s=>tr([e(s.name),e(s.funder||'—'),e(s.amount||'—'),e(s.due==='rolling'?'Rolling':s.due.replace('due ','')),s.fit!=null&&s.fit!==''?e(s.fit)+'/99':'—',link(s.url,'Apply')])).join('')}</tbody></table>`:''}
+${fu.length?`<h2>Funders to approach (largest giving first)</h2><table><thead><tr><th>Funder</th><th>Based in</th><th>Gives per year</th><th>Takes new applicants</th><th>Website</th></tr></thead><tbody>${fu.map(s=>tr([e(s.name),e(s.place||'—'),e(s.giving?money(s.giving):'—'),s.open?'Yes':'Not stated',link(s.url,'Link')])).join('')}</tbody></table>`:''}
+<h2>Decisions</h2><p class="m">Fill in at the team meeting.</p><table><thead><tr><th style="width:34%">Item</th><th>Go / no go</th><th>Owner</th><th>Next step</th><th>Due</th></tr></thead><tbody>${[...gr,...fu].map(s=>`<tr><td class="w">${e(s.name)}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
+<footer>Check each funder's own website for eligibility and deadlines before applying. To print: open this file in a browser and choose Print.</footer></body></html>`}
+const xout=(h)=>{$('copied').innerHTML=h};
+$('mkdoc').onclick=async()=>{if(!SL.length){xout('Star at least one grant or funder first.');return}if(!mcp){xout('Open this page in Claude to create a Doc.');return}
+ const b=$('mkdoc');b.disabled=true;b.textContent='Creating Doc…';xout('');
+ const markdown=asMarkdown();if(new TextEncoder().encode(markdown).length>=32000){xout('The shortlist is too long for one Doc. Remove a few items, or download the printable file.');b.disabled=false;b.textContent='Create shared Doc';return}
+ try{const r=await mcp.callTool('Claude Docs','batch',{container:{kind:'project',create:{name:`Grant shortlist — ${today()}`,doc:{markdown}}},batch:[]});const u=safeUrl(r?.payload?.url);xout(u?`Doc created. <a href="${esc(u)}" target="_blank" rel="noopener">Open the Doc ↗</a> to share it with the office, or export it as Word or PDF from there.`:'Doc created. Find it in Claude Docs to share it or export it as Word or PDF.')}
+ catch(e){const c=e?.code;if(c==='approval_required')xout('Creating the Doc needs your approval. Claude asks for it when this page is open on claude.ai. Press the button again to retry.');else if(c==='tool_error'&&e?.result?.structuredContent?.created===false)xout('No Doc was created: '+esc(e.result.structuredContent.reason||'unsupported content')+'. Use Download printable file instead.');else if(c==='server_not_connected'||c==='not_in_manifest'||c==='blocked_by_policy')xout('Claude Docs isn\'t available here. Use Download printable file instead.');else xout('The Doc may or may not have been created. Check Claude Docs before trying again.')}
+ b.disabled=false;b.textContent='Create shared Doc'};
+$('dl').onclick=async()=>{if(!SL.length){xout('Star at least one grant or funder first.');return}
+ let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}if(!dl){xout('Downloads aren\'t available in this view. Use Create shared Doc instead.');return}
+ try{await dl.save({filename:`Grant shortlist ${fileDate()}.html`,data:new Blob([asHtml()],{type:'text/html'})});xout('Saved. Open the file in any browser and choose Print, or email it to the office.')}catch(e){xout('The download was declined or blocked. Try Create shared Doc instead.')}};
+
+let mcp=null;
+async function past(x,slot,btn){btn.disabled=true;btn.textContent='Loading…';slot.innerHTML='';
+ const input=x.ein?{ein:String(x.ein),limit:8}:{funder_id:String(x.funder_id),limit:8};
+ try{const res=await mcp.callTool('Kindora Funder Discovery','get_foundation_grants',input,{cache:{staleTime:6e5,gcTime:36e5}});const p=res.payload;
+  const rows=Array.isArray(p?.grants)?p.grants:Array.isArray(p?.results)?p.results:Array.isArray(p)?p:(p&&typeof p==='object'?Object.values(p).find(Array.isArray):null);
+  if(rows){const li=rows.slice(0,8).map(r=>{const who=tidy(r.recipient_name||r.recipient||r.grantee_name||r.organization_name||'Grant');const amt=money(r.amount??r.grant_amount??r.cash_amount);const yr=r.year||r.filing_year||r.grant_year||r.tax_year||'';const why=tidy(r.purpose||r.grant_purpose||'');return `<li><b>${esc(who)}</b>${amt?' · '+esc(amt):''}${yr?' · '+esc(yr):''}${why?` <span style="color:var(--mute)">— ${esc(String(why).slice(0,90))}</span>`:''}</li>`}).join('');slot.innerHTML=`<div class="extra"><b>Recent grants from this funder</b><ul>${li||'<li>None listed.</li>'}</ul></div>`}
+  else slot.innerHTML=`<pre class="raw">${esc(textOf(res)||'No grants listed.')}</pre>`}
+ catch(e){slot.append(errBox(e,'Kindora',()=>past(x,slot,btn)))}
+ btn.textContent='Past grants';btn.disabled=false}
+
+function setS(id,state,txt){$('d-'+id).className='dot '+state;$('s-'+id).textContent=txt}
+const stamp=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+async function scout(){const mission=$('mission').value.trim(),loc=$('loc').value.trim(),kw=$('kw').value.trim();if(!mission)return;
+ if(!mcp){$('s-cap').textContent='Open this page in Claude to use the live connectors.';return}
+ const st=(loc.match(/\b([A-Za-z]{2})\s*$/)||[])[1]?.toUpperCase();
+ const short=mission.split(/\s+/).slice(0,12).join(' ');
+ $('go').disabled=true;$('go').textContent='Scouting…';
+ $('grants').innerHTML='<div class="empty">Searching Granted…</div>';$('funders').innerHTML='<div class="empty">Searching Kindora…</div>';
+ setS('g','run','searching');setS('k','run','searching');
+ const gIn={query:kw||short,org_type:'Nonprofit',limit:12};if(st)gIn.state=st;
+ const kIn={query:kw||short,limit:10,exclude_funder_types:['private_operating','operating_nonprofit']};if(loc)kIn.grantee_location=loc;
+ const pG=mcp.callTool('Granted','search_grants',gIn,{cache:{staleTime:6e5,gcTime:36e5}}).then(r=>{const n=drawGrants(r);setS('g','ok',`${n} live results · ${stamp()}`)}).catch(e=>{$('grants').innerHTML='';$('grants').append(errBox(e,'Granted',scout));setS('g','bad',e.code||'error')});
+ const pK=mcp.callTool('Kindora Funder Discovery','search_funders',kIn,{cache:{staleTime:6e5,gcTime:36e5}}).then(r=>{const n=drawFunders(r);setS('k','ok',`${n} live results · ${stamp()}`)}).catch(e=>{$('funders').innerHTML='';$('funders').append(errBox(e,'Kindora',scout));setS('k','bad',e.code||'error')});
+ await Promise.allSettled([pG,pK]);$('go').disabled=false;$('go').textContent='Scout grants and funders'}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();scout()});
+(async()=>{try{mcp=await window.claude?.use?.('mcp')}catch(e){mcp=null}
+ if(!mcp){$('s-cap').textContent='Open this page in Claude to use the live connectors.';setS('g','bad','unavailable here');setS('k','bad','unavailable here');return}
+ setS('g','ok','ready');setS('k','ok','ready');
+ try{const l=await mcp.listTools();for(const[n,id]of[['Granted','g'],['Kindora Funder Discovery','k']]){const s=l.servers.find(x=>x.server===n);if(!s)setS(id,'','not connected yet')}}catch(e){}})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
